@@ -1,0 +1,1 @@
+Quelle: github.com/heygen-com/hyperframes, Tag v0.10.33 (ebe451f), Ordner skills/{hyperframes,hyperframes-cli,hyperframes-registry,media-use}. Apache-2.0. Pro-Skills (reverse-any-video, style-sampling) bewusst nicht.

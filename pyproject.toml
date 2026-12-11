@@ -1,0 +1,14 @@
+[project]
+name = "schnitt"
+license = "Apache-2.0"
+version = "0.1.0"
+description = "Music-video editing with an AI agent (pi) as the editor: synced multicam cuts, ffmpeg render"
+requires-python = ">=3.12"
+dependencies = ["librosa>=0.11", "scipy>=1.14", "numpy>=2.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

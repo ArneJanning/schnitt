@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Kern-CLI: schnitt-cli <befehl> <projekt>  (venv im Repo)
+R="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+exec "$R/.venv/bin/python" -I -c "import sys; sys.path.insert(0, '$R'); from schnitt.cli import main; sys.exit(main())" "$@"

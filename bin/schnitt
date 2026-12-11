@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# schnitt <projekt> [erste Anweisung]  — pi im Projektordner, mit Schnitt-Skill + HyperFrames-Skills.
+# Projekt = Name unter $SCHNITT_WURZEL (Vorgabe ~/Videos/schnitt) oder Pfad.
+# Volle Werkzeugfreiheit fuer pi (laeuft lokal, eine Person fuehrt Regie).
+# Umgebung: SCHNITT_WURZEL, SCHNITT_REGIE ("Name, Sprache"), SCHNITT_PI (pi-Programm), CHROMIUM.
+set -euo pipefail
+R="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+W="${SCHNITT_WURZEL:-$HOME/Videos/schnitt}"
+[ $# -ge 1 ] || { echo "benutzung: schnitt <projekt> [anweisung]"; ls "$W" 2>/dev/null; exit 1; }
+P="$1"; shift
+[ -d "$P" ] || P="$W/$P"
+[ -d "$P/roh" ] || { echo "kein Projekt: $P (roh/ fehlt)"; exit 1; }
+cd "$P"
+mkdir -p "$P/analyse/sitzungen"
+# Staende: git im Projektordner; zu Sitzungsbeginn festhalten, was da ist
+"$R/bin/schnitt-cli" stand "$P" "Sitzungsbeginn $(date '+%d.%m. %H:%M')" >/dev/null 2>&1 || true
+export PATH="$R/bin:$R/node_modules/.bin:$PATH"
+export DO_NOT_TRACK=1 HYPERFRAMES_NO_TELEMETRY=1 SCHNITT_WURZEL="$W"
+# Browser fuer HyperFrames-Titel: vorhandenes Chromium/Chrome bevorzugen
+B="${CHROMIUM:-$(command -v chromium || command -v chromium-browser || command -v google-chrome || true)}"
+[ -n "$B" ] && export PUPPETEER_EXECUTABLE_PATH="$B"
+# pi: das echte Programm (der Wrapper in ~/.local/bin braucht ein Terminal, das haben wir hier ohnehin)
+PI="${SCHNITT_PI:-}"
+[ -z "$PI" ] && [ -x "$HOME/.pi/agent/bin/pi" ] && PI="$HOME/.pi/agent/bin/pi"
+[ -z "$PI" ] && PI="$(command -v pi || true)"
+[ -n "$PI" ] || { echo "pi nicht gefunden (npm i -g @earendil-works/pi-coding-agent, oder SCHNITT_PI setzen)"; exit 1; }
+REGIE="${SCHNITT_REGIE:-unbekannt – antworte in der Sprache, in der sie dir schreibt}"
+V="$R/vendor/hyperframes-skills"
+exec "$PI" \
+    --session-dir "$P/analyse/sitzungen" \
+    --skill "$R/skill" --skill "$V/hyperframes" --skill "$V/hyperframes-cli" --skill "$V/hyperframes-registry" \
+    --append-system-prompt "Du arbeitest im Schnittprojekt $(basename "$P") ($P). Lies zuerst den Skill 'schnitt'. Regie (Gesprächspartner, Sprache): $REGIE." \
+    "$@"

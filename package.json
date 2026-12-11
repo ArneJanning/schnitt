@@ -1,0 +1,8 @@
+{
+ "name": "schnitt",
+ "private": true,
+ "description": "Videoschnitt mit pi; HyperFrames fuer Grafik",
+ "dependencies": {
+  "hyperframes": "^0.10.33"
+ }
+}

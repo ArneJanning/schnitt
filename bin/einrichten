@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# einrichten — schnitt auf einem neuen Rechner einrichten (idempotent).
+#   bin/einrichten           Python-venv (.venv) + HyperFrames (node_modules), Werkzeuge pruefen
+#   bin/einrichten --test    danach die Tests laufen lassen (~2 min, kuenstliches Material)
+# Braucht: python >= 3.12, ffmpeg (mit libx264 und libvpx), node >= 22 + npm, git.
+# Optional: uv (schneller), Chromium/Chrome (fuer Titel), NVIDIA-GPU (Hochskalieren).
+set -euo pipefail
+R="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+cd "$R"
+fehlt=0
+pruef() { if command -v "$1" >/dev/null; then printf '  ok     %s\n' "$1"; else printf '  FEHLT  %s  (%s)\n' "$1" "$2"; fehlt=1; fi; }
+echo "Werkzeuge:"
+pruef python3 "Python 3.12 oder neuer"
+pruef ffmpeg "ffmpeg mit libx264 und libvpx"
+pruef ffprobe "kommt mit ffmpeg"
+pruef node "Node.js 22 oder neuer (fuer HyperFrames)"
+pruef npm "kommt mit Node.js"
+pruef git "fuer die Staende in den Projektordnern"
+[ $fehlt = 0 ] || { echo "Erst die fehlenden Werkzeuge installieren."; exit 1; }
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' || { echo "Python zu alt: $(python3 --version)"; exit 1; }
+enc=$(ffmpeg -hide_banner -encoders 2>/dev/null)
+for e in libx264 libvpx-vp9; do
+    grep -q " $e " <<<"$enc" || { echo "ffmpeg ohne $e – eine vollstaendige ffmpeg-Version installieren"; exit 1; }
+done
+for f in xfade colorhold lagfun lut3d zoompan; do
+    ffmpeg -hide_banner -filters 2>/dev/null | grep -q " $f " || { echo "ffmpeg ohne Filter $f – ffmpeg zu alt?"; exit 1; }
+done
+echo "  ok     ffmpeg-Encoder und -Filter"
+
+echo "Python-Umgebung (.venv):"
+abh=$(python3 -c 'import tomllib; d=tomllib.load(open("pyproject.toml","rb"))["project"]; print(" ".join(d["dependencies"] + d["optional-dependencies"]["test"]))')
+if command -v uv >/dev/null; then
+    [ -x .venv/bin/python ] || uv venv -q .venv
+    uv pip install -q --python .venv/bin/python $abh
+else
+    [ -x .venv/bin/python ] || python3 -m venv .venv
+    .venv/bin/pip install -q --upgrade pip
+    .venv/bin/pip install -q $abh
+fi
+.venv/bin/python -c 'import librosa, scipy, numpy; print("  ok     librosa", librosa.__version__)'
+
+echo "HyperFrames (node_modules):"
+DO_NOT_TRACK=1 HYPERFRAMES_NO_TELEMETRY=1 npm ci --silent --no-audit --no-fund
+echo "  ok     $(DO_NOT_TRACK=1 HYPERFRAMES_NO_TELEMETRY=1 npx --no-install hyperframes --version 2>/dev/null | head -1)"
+
+command -v pi >/dev/null || [ -x "$HOME/.pi/agent/bin/pi" ] || \
+    echo "Hinweis: pi fehlt noch – siehe README, Abschnitt Setup."
+command -v chromium >/dev/null || command -v chromium-browser >/dev/null || command -v google-chrome >/dev/null || \
+    echo "Hinweis: kein Chromium/Chrome gefunden – Titel mit HyperFrames brauchen einen Browser."
+
+if [ "${1:-}" = --test ]; then
+    echo "Tests:"
+    .venv/bin/python -m pytest -q
+fi
+cat <<EOF
+
+Fertig. Noch in die Shell-Konfiguration (~/.bashrc, ~/.zshrc):
+  export PATH="$R/bin:\$PATH"
+  export SCHNITT_WURZEL="\$HOME/Videos/schnitt"      # hier liegen die Projekte
+  export SCHNITT_REGIE="Dein Name, English"         # wer Regie fuehrt, in welcher Sprache
+EOF
