@@ -63,6 +63,7 @@ ausgabe/       vorschau.mp4, final-1080x1920.mp4
 
 ## Schnittregeln (Musik-Promo, hochkant)
 
+- **Jedes Segment bekommt eine `notiz`** mit dem Grund (musikalisch oder bildlich), z. B. „Akzent 8,9 s → Nah auf die Geige“. Die Regie fragt nach dem Warum; die Antwort steht dann in der Liste.
 - **Erste Sekunde entscheidet:** stärkstes Bild zuerst (nah, Blick, Bewegung), nicht die langweiligste Totale.
 - Schnitte **auf Takt-Einsen**; an Abschnittsgrenzen (`abschnitte`) deutlicher Wechsel der Einstellung.
 - Schnittdichte folgt der Energie: ruhig → 2 Takte halten, Steigerung → jeder Takt oder halbe Takte.

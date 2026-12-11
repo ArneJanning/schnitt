@@ -24,6 +24,7 @@ aus mehreren Winkeln, und der Schnitt bleibt **auf das Bild genau synchron** zur
 - [Voraussetzungen](#voraussetzungen)
 - [Einrichtung](#einrichtung)
 - [Das erste Projekt](#das-erste-projekt)
+- [Mit dem Agenten sprechen](#mit-dem-agenten-sprechen)
 - [Welches Modell?](#welches-modell)
 - [Befehle](#befehle)
 - [Die Schnittliste `schnitt.json`](#die-schnittliste-schnittjson)
@@ -202,6 +203,54 @@ mein-reel/
 ├── ausgabe/        vorschau.mp4, final-1080x1920.mp4
 └── .git/           Versionen (nur Schnittliste und Analyse, keine Medien)
 ```
+
+## Mit dem Agenten sprechen
+
+Du steuerst alles in normaler Sprache, so wie du einer Cutterin Notizen gibst. Der Agent übersetzt das in
+Befehle und Einträge in `schnitt.json`, prüft das Ergebnis und rendert eine neue Vorschau. Beispiele aus
+echten Sitzungen:
+
+| Du sagst | Was passiert |
+|---|---|
+| **Auftrag** | |
+| „Neues Projekt. Analysiere alles und sieh dir jeden Clip selbst an.“ | `sichten`, `ton`, `takt`; Agent liest die Übersichtsblätter und schreibt `beschreibung.json` |
+| „Ziel: Promo-Reel 9:16 für Instagram, 30 Sekunden, festlich und elegant.“ | Format und Richtung für alle weiteren Entscheidungen |
+| „Schlag mir zuerst eine Dramaturgie vor, bevor du schneidest.“ | Energiekurve, wo Nah, wo Totale, wo Ruhe, mit Begründung, noch kein Schnitt |
+| **Schnitt** | |
+| „Die Nahaufnahme bei 0:21 raus, da lächelt sie nicht.“ | Abschnitt bekommt einen anderen Durchgang; `pruefen`, `kontrolle`, neue Vorschau |
+| „Mehr Nahaufnahmen auf den Akzenten.“ | Akzente aus `takt.json` → dort Nah-Takes |
+| „Im ruhigen Teil länger stehen lassen, einen ganzen Takt.“ | weniger, längere Abschnitte zwischen den Zeiten des Abschnitts |
+| „Gib dem Anfang mehr Druck: Schnitte auf jeden Schlag.“ | Abschnitte von 0,44 s statt 1,76 s (136 BPM) |
+| „Bei 0:18 ist der Bogen leicht versetzt.“ | `kontrolle` misst nach; wenn > 1 Bild, anderer Durchgang statt geratener Korrektur |
+| „Am Schluss nach dem letzten Ton die Geste mit dem Bogen in Zeitlupe.“ | freier Abschnitt aus einem 60-fps-Clip mit `tempo 0.5` |
+| **Bild und Farbe** | |
+| „In der Halle ist sie winzig, zoom da rein.“ | `zoom` und `mitte` auf die Hallen-Totalen (4K verträgt 2.0) |
+| „Die Halle soll farblich zum Baum passen.“ | `look.clips` angleichen; Kleid oder anderes Neutrales als Referenz, mit Messwerten |
+| „Wärmer, festlicher, etwas mehr Glanz auf den Lichtern.“ | `look.farbe.waerme`, `glow` |
+| „Haut wird zu orange.“ | Wärme zurück, ggf. je Abschnitt mit `effekt.farbe` |
+| **Effekte** | |
+| „Auf den Wechsel in Teil B einen Reißschwenk.“ | `uebergang: whip` am ersten Abschnitt von Teil B |
+| „Im Refrain soll das Bild auf jeden Schlag pumpen.“ | `puls` mit `zoom` von … bis … |
+| „Auf dem Höhepunkt ein Strobo, aber kurz.“ | `uebergaenge: strobo` mit `dauer` ~0,8 s |
+| „Weniger Effekte, das wird zu viel.“ | Agent streicht, was keinen musikalischen Grund hat, und sagt, was |
+| **Titel** | |
+| „Name groß am Anfang, Instagram-Handle auf der Schluss-Tafel, Schrift modern und fett.“ | HyperFrames-Titel nach `grafik/`, als `einblendungen` |
+| **Versionen** | |
+| „Speicher das so, das schicke ich raus.“ | `stand --name an-kundin-1` |
+| „Die vorige Fassung war besser.“ / „Zeig mir die erste Fassung noch mal daneben.“ | `zurueck` / `vorschau --stand …` |
+| **Fertig** | |
+| „Passt. Endfassung.“ | `rendern` in voller Auflösung, vorher ggf. `hochskalieren` |
+
+**Tipps**
+
+- **Zeiten aus dem Player** angeben („bei 0:21“). Der Agent rechnet sie in Abschnitte um.
+- **Eine Notiz pro Punkt**, mehrere in einer Nachricht sind in Ordnung, nummeriert ist besser.
+- **Nach dem Warum fragen**: „Warum hast du bei 0:09 auf die Totale geschnitten?“ Jede Entscheidung
+  steht mit Begründung in der Schnittliste (`notiz`).
+- **Grenzen setzen**: „Nur harte Schnitte, keine Effekte.“ / „Frag mich, bevor du etwas generierst.“
+- **Geschmack beschreiben, nicht Parameter**: „wie ein Rockvideo“, „ruhiger, mehr Kammermusik“. Werte
+  findet der Agent selbst und zeigt dir das Ergebnis.
+- Die Endfassung rendert der Agent nur auf dein ausdrückliches Wort.
 
 ## Welches Modell?
 

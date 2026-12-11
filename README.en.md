@@ -26,6 +26,7 @@ the cut stays **in sync with the music to the frame**.
 - [Requirements](#requirements)
 - [Setup](#setup)
 - [The first project](#the-first-project)
+- [Talking to the agent](#talking-to-the-agent)
 - [Which model?](#which-model)
 - [Commands](#commands)
 - [The edit list `schnitt.json`](#the-edit-list-schnittjson)
@@ -204,6 +205,54 @@ my-reel/
 ├── ausgabe/        vorschau.mp4, final-1080x1920.mp4
 └── .git/           versions (edit list and analysis only, no media)
 ```
+
+## Talking to the agent
+
+You steer everything in plain language, the way you would give notes to an editor. The agent turns that
+into commands and entries in `schnitt.json`, checks the result and renders a new preview. Examples from
+real sessions:
+
+| You say | What happens |
+|---|---|
+| **Brief** | |
+| "New project. Analyse everything and look at every clip yourself." | `sichten`, `ton`, `takt`; the agent reads the contact sheets and writes `beschreibung.json` |
+| "Goal: 9:16 promo reel for Instagram, 30 seconds, festive and elegant." | format and direction for every later decision |
+| "Propose a dramaturgy before you cut." | energy curve, where close, where wide, where calm, with reasons, no cut yet |
+| **Cutting** | |
+| "Lose the close-up at 0:21, she isn't smiling there." | the segment gets another take; `pruefen`, `kontrolle`, new preview |
+| "More close-ups on the accents." | accents from `takt.json` → close takes there |
+| "Hold the shots longer in the quiet part, a whole bar." | fewer, longer segments in that section |
+| "Give the opening more drive: cut on every beat." | segments of 0.44 s instead of 1.76 s (136 BPM) |
+| "At 0:18 the bow looks slightly off." | `kontrolle` re-measures; if > 1 frame, another take instead of a guessed correction |
+| "After the last note, the bow gesture in slow motion." | free segment from a 60 fps clip with `tempo 0.5` |
+| **Picture and colour** | |
+| "She's tiny in the hall, zoom in." | `zoom` and `mitte` on the hall wides (4K takes 2.0) |
+| "The hall should match the tree in colour." | `look.clips` matching; the dress or something else neutral as reference, with measurements |
+| "Warmer, more festive, a bit more sparkle on the lights." | `look.farbe.waerme`, `glow` |
+| "Skin is getting orange." | less warmth, per segment via `effekt.farbe` if needed |
+| **Effects** | |
+| "A whip pan into part B." | `uebergang: whip` on the first segment of part B |
+| "In the chorus the picture should pump on every beat." | `puls` with `zoom` from … to … |
+| "A strobe on the peak, but short." | `uebergaenge: strobo` with `dauer` ~0.8 s |
+| "Fewer effects, it's too much." | the agent removes everything without a musical reason and tells you what |
+| **Titles** | |
+| "Name big at the start, Instagram handle on the end card, bold modern type." | HyperFrames titles in `grafik/`, as `einblendungen` |
+| **Versions** | |
+| "Save this, I'm sending it out." | `stand --name sent-v1` |
+| "The previous version was better." / "Show me the first version side by side." | `zurueck` / `vorschau --stand …` |
+| **Done** | |
+| "Approved. Master it." | `rendern` at full resolution, `hochskalieren` first if needed |
+
+**Tips**
+
+- **Give times from the player** ("at 0:21"). The agent maps them to segments.
+- **One note per point**; several in one message are fine, numbered is better.
+- **Ask why**: "Why did you cut to the wide at 0:09?" Every decision is stored with its reason in the
+  edit list (`notiz`).
+- **Set boundaries**: "Hard cuts only, no effects." / "Ask me before you generate anything."
+- **Describe taste, not parameters**: "like a rock video", "calmer, more chamber music". The agent finds
+  the values and shows you the result.
+- The agent renders the master only on your explicit word.
 
 ## Which model?
 
